@@ -1,4 +1,4 @@
-    {{-- ═══ test new 5 ═══ --}}
+{{-- ═══ test new 5 ═══ --}}
 @extends('layouts.template')
 
 @php
@@ -22,26 +22,12 @@
             <div class="card shadow-sm filter-shell">
                 <div class="card-body py-3 px-3">
                     <div class="filter-head">
-                        <i class="fas fa-filter mr-1" style="color:var(--za);"></i> Filter Data Partner
-                        <span class="text-muted" style="font-size:11px;font-weight:500;">(otomatis diterapkan)</span>
+                        <i class="fas fa-filter mr-1" style="color:var(--za);"></i> Filter
                     </div>
                     <div class="row">
+                        {{-- Kategori: col-lg-3 --}}
                         <div class="col-12 col-md-6 col-lg-3 mb-1 filter-group">
-                            <label>Periode</label>
-                            <div class="d-flex" style="gap:6px;">
-                                <select id="fBulan" class="form-control form-control-sm">
-                                    <option value="">Semua Bulan</option>
-                                    @foreach(['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'] as $i=>$b)
-                                        <option value="{{ $i+1 }}">{{ $b }}</option>
-                                    @endforeach
-                                </select>
-                                <select id="fTahun" class="form-control form-control-sm">
-                                    <option value="2025" selected>2025</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 col-lg-3 mb-1 filter-group">
-                            <label>Kategori</label>
+                            <label style="font-size:11px;font-weight:600;color:#555;margin-bottom:3px;">Kategori</label>
                             <select id="fKategori" class="form-control form-control-sm">
                                 <option value="">Semua Kategori</option>
                                 <option value="A">A — Kinerja Sangat Baik</option>
@@ -50,21 +36,32 @@
                                 <option value="D">D — Mitra Berisiko</option>
                             </select>
                         </div>
-                        <div class="col-12 col-md-6 col-lg-2 mb-1 filter-group">
-                            <label>Wilayah</label>
+                        {{-- Wilayah: col-lg-3 (diperlebar dari lg-2) --}}
+                        <div class="col-12 col-md-6 col-lg-3 mb-1 filter-group">
+                            <label style="font-size:11px;font-weight:600;color:#555;margin-bottom:3px;">Wilayah / Kecamatan</label>
                             <select id="fWilayah" class="form-control form-control-sm">
                                 <option value="">Semua Wilayah</option>
-                                <option>Lowokwaru</option><option>Blimbing</option>
-                                <option>Kedungkandang</option><option>Sukun</option><option>Klojen</option>
                             </select>
                         </div>
-                        <div class="col-12 col-md-6 col-lg-3 mb-1 filter-group">
-                            <label>Cari Toko</label>
-                            <input id="fCari" type="text" class="form-control form-control-sm" placeholder="Nama toko...">
+                        {{-- Cari Toko: col-lg-4 --}}
+                        <div class="col-12 col-md-8 col-lg-4 mb-1 filter-group">
+                            <label style="font-size:11px;font-weight:600;color:#555;margin-bottom:3px;">Cari Nama Toko</label>
+                            <input id="fCari" type="text" class="form-control form-control-sm" placeholder="Ketik nama toko...">
                         </div>
-                        <div class="col-12 col-md-6 col-lg-1 mb-1 d-flex" style="align-items:flex-end;">
-                            <button id="btnReset" class="btn btn-sm btn-outline-secondary btn-block" style="height:34px;padding:0 10px;font-weight:600;">
-                                <i class="fas fa-undo-alt mr-1"></i>Reset
+                        {{-- Tombol: col-lg-2, dua tombol reset + filter --}}
+                        <div class="col-12 col-md-4 col-lg-2 mb-1 d-flex" style="align-items:flex-end;gap:6px;">
+                            <button id="btnReset"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    style="height:34px;flex:1;font-size:11px;font-weight:600;"
+                                    title="Hapus semua filter">
+                                <i class="fas fa-times mr-1"></i>Reset
+                            </button>
+                            <button id="btnFilter"
+                                    class="btn btn-sm"
+                                    style="height:34px;flex:1;font-size:11px;font-weight:600;
+                                           background:var(--za);color:#fff;border:none;"
+                                    title="Terapkan filter">
+                                <i class="fas fa-filter mr-1"></i>Filter
                             </button>
                         </div>
                     </div>
@@ -96,17 +93,17 @@
                             </div>
                             {{-- Tombol Export Evaluasi Excel + Dropdown Alpha --}}
                             <div class="btn-group" style="height:30px;" id="exportAlphaGroup">
-                                {{-- Tombol utama: langsung download alpha=0.5 --}}
+                                {{-- Tombol utama: langsung download alpha=0.3 (optimal NDCG@10=0.8339) --}}
                                 <a id="btnExportEvaluasi"
-                                   href="{{ route('analytics.partner-performance.evaluasi.export') }}?alpha=0.5"
+                                   href="{{ route('analytics.partner-performance.evaluasi.export') }}?alpha=0.3"
                                    class="btn btn-sm"
                                    style="height:30px;padding:0 10px;font-size:11px;font-weight:600;
                                           background:#1a6b3a;color:#fff;border:none;border-radius:5px 0 0 5px;
                                           display:inline-flex;align-items:center;gap:5px;
                                           text-decoration:none;white-space:nowrap;"
-                                   title="Download Excel evaluasi dengan Alpha = 0.5 (default)">
+                                   title="Download Excel evaluasi dengan Alpha = 0.3 (optimal, NDCG@10=0.8339)">
                                     <i class="fas fa-file-excel" style="font-size:11px;"></i>
-                                    Export Evaluasi <span style="opacity:.75;font-size:10px;">(α=0.5)</span>
+                                    Export Evaluasi <span style="opacity:.75;font-size:10px;">(α=0.3)</span>
                                 </a>
                                 {{-- Tombol panah dropdown --}}
                                 <button type="button"
@@ -128,8 +125,8 @@
                                     <div class="dropdown-divider" style="margin:4px 0;"></div>
                                     @foreach([
                                         '0.0' => ['label' => 'α = 0.0', 'desc' => 'Baseline — Murni CF (100% Collaborative Filtering)',  'color' => '#37474F', 'badge' => 'Baseline'],
-                                        '0.3' => ['label' => 'α = 0.3', 'desc' => 'Hybrid — CF Lebih Dominan (70% CF + 30% CBF)',          'color' => '#1565C0', 'badge' => ''],
-                                        '0.5' => ['label' => 'α = 0.5', 'desc' => 'Hybrid — Seimbang CBF & CF (50% + 50%)',                 'color' => '#1a6b3a', 'badge' => 'Default'],
+                                        '0.3' => ['label' => 'α = 0.3', 'desc' => 'Hybrid — CF Lebih Dominan (70% CF + 30% CBF) · NDCG@10=0.8339', 'color' => '#1565C0', 'badge' => 'Default'],
+                                        '0.5' => ['label' => 'α = 0.5', 'desc' => 'Hybrid — Seimbang CBF & CF (50% + 50%)',                 'color' => '#1a6b3a', 'badge' => ''],
                                         '0.7' => ['label' => 'α = 0.7', 'desc' => 'Hybrid — CBF Lebih Dominan (70% CBF + 30% CF)',          'color' => '#E65100', 'badge' => ''],
                                         '1.0' => ['label' => 'α = 1.0', 'desc' => 'Baseline — Murni CBF (100% Content-Based Filtering)',     'color' => '#B71C1C', 'badge' => 'Baseline'],
                                     ] as $val => $info)
@@ -181,25 +178,27 @@
                                     <th class="text-center">Kategori</th>
                                     <th class="text-center" style="cursor:pointer;" onclick="sortTable('hybrid')">
                                         Skor Kinerja
+                                        <br><small class="text-muted" style="font-size:10px;font-weight:normal;">(Hybrid Score)</small>
                                         <i class="fas fa-sort ml-1" style="font-size:9px;color:#bbb;"></i>
                                         <i class="fas fa-info-circle text-muted ml-1"
-                                           title="Skor akhir dari perhitungan sistem — menggabungkan pola penjualan, kemiripan toko, dan konsistensi transaksi."
+                                           title="Skor akhir Hybrid Recommendation System. Rumus: α×CBF + (1−α)×CF, dengan α=0.3 (optimal, NDCG@10=0.8339). Klik Detail untuk melihat rincian perhitungan."
                                            data-toggle="tooltip"></i>
                                     </th>
-                                    <th class="text-center" style="cursor:pointer;" onclick="sortTable('performance')">
-                                        Efisiensi Jual
+                                    {{-- Kolom Tingkat Jual dihapus dari tabel utama.
+                                         Informasi ini tetap tersedia di modal Detail masing-masing mitra.
+                                         Alasan: bukan output hybrid, hanya support metric, mengurangi cognitive load tabel. --}}
+                                    <th class="text-center" style="cursor:pointer;" onclick="sortTable('terjual')">
+                                        Total Terjual
                                         <i class="fas fa-sort ml-1" style="font-size:9px;color:#bbb;"></i>
                                         <i class="fas fa-info-circle text-muted ml-1"
-                                           title="Persentase barang terjual dari total kiriman. Semakin tinggi semakin baik."
+                                           title="Total unit barang yang berhasil terjual dalam periode analisis (1 Jan 2025 – saat ini)."
                                            data-toggle="tooltip"></i>
                                     </th>
-                                    <th class="text-center">Total Terjual</th>
-                                    <th class="text-center">Tingkat Retur</th>
                                     <th class="text-center" style="width:100px;">Detail</th>
                                 </tr>
                             </thead>
                             <tbody id="tblBody">
-                                <tr><td colspan="9" class="text-center py-4 text-muted">
+                                <tr><td colspan="7" class="text-center py-4 text-muted">
                                     <i class="fas fa-spinner fa-spin mr-2"></i> Memuat data...
                                 </td></tr>
                             </tbody>
@@ -214,40 +213,7 @@
         </div>
     </div>
 
-    {{-- ═══ REKOMENDASI PENGIRIMAN ═══ --}}
-    <div class="row mb-3">
-        <div class="col-12">
-            <div class="card shadow-sm">
-                <div class="card-header py-2" style="background:#faf9f2;border-bottom:1px solid #f0ede8;">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap:8px;">
-                        <span style="font-size:13px;font-weight:700;color:#2c2c2a;">
-                            <i class="fas fa-truck mr-1" style="color:var(--za);"></i>
-                            Rekomendasi Distribusi Pengiriman — Periode Berikutnya
-                        </span>
-                        <small id="rekMeta" class="rek-head-note"></small>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="row" id="rekCards"></div>
-                    <div id="rekDetailPanel" class="rek-detail-panel" style="display:none;">
-                        <div class="rek-detail-head">
-                            <div>
-                                <div class="rek-detail-title" id="rekDetailTitle">Detail mitra kategori</div>
-                                <div class="rek-detail-sub" id="rekDetailSub">Klik mitra untuk melihat alasan rekomendasi.</div>
-                            </div>
-                            <button type="button" class="rek-detail-close" id="rekDetailClose" aria-label="Tutup">&times;</button>
-                        </div>
-                        <div class="rek-detail-body">
-                            <div class="rek-detail-list" id="rekDetailList"></div>
-                            <div class="rek-detail-reason" id="rekDetailReason">
-                                <div class="rek-empty">Klik mitra untuk melihat alasan rekomendasi.</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+
 
 </div>
 
@@ -298,17 +264,19 @@
                         </div>
                         <div class="calc-op">×</div>
                         <div class="calc-item">
-                            <div class="calc-val" style="color:#5a5852;" id="cAlpha">0.5</div>
+                            <div class="calc-val" style="color:#5a5852;" id="cAlpha">0.3</div>
                             <div class="calc-lbl">Bobot α</div>
                         </div>
                         <div class="calc-op" style="color:#aaa;">+</div>
                         <div class="calc-item">
                             <div class="calc-val" style="color:#C58A2E;" id="cCF">-</div>
-                            <div class="calc-lbl">Pola Transaksi<br>(CF)</div>
+                            <div class="calc-lbl" data-toggle="tooltip"
+                                 title="CF = β×User-Based CF + (1−β)×Item-Based CF, dengan β=0.5"
+                                 style="cursor:help;">Pola Transaksi<br>(CF)</div>
                         </div>
                         <div class="calc-op">×</div>
                         <div class="calc-item">
-                            <div class="calc-val" style="color:#5a5852;" id="c1Alpha">0.5</div>
+                            <div class="calc-val" style="color:#5a5852;" id="c1Alpha">0.7</div>
                             <div class="calc-lbl">Bobot (1-α)</div>
                         </div>
                         <div class="calc-op" style="font-size:20px;">=</div>
@@ -320,43 +288,16 @@
                     <div style="font-size:11px;color:#aaa;margin-top:10px;line-height:1.5;" id="calcNote">-</div>
                 </div>
 
-                {{-- ── BAGIAN 2: 5 KPI dalam format kartu + persen ── --}}
+                {{-- ── BAGIAN 2: 3 Indikator Kinerja ── --}}
                 <div class="md-section">
                     <div class="md-section-title">
                         <span class="icon-circle"><i class="fas fa-tachometer-alt"></i></span>
-                        Rincian Indikator Kinerja (5 KPI)
-                        <span style="font-size:11px;font-weight:400;color:#888780;">
-                            — semua nilai ditampilkan dalam persen untuk kemudahan membaca
-                        </span>
+                        Rincian Indikator Kinerja (3 KPI)
                     </div>
                     <div class="kpi-grid" id="kpiGrid"></div>
                 </div>
 
-                {{-- ── BAGIAN 3: Visualisasi — toggle Bar / Radar ── --}}
-                <div class="md-section md-section-last mt-3">
-                    <div class="md-section-title">
-                        <span class="icon-circle"><i class="fas fa-chart-bar"></i></span>
-                        Visualisasi Profil KPI
-                    </div>
-                    <div class="chart-toggle">
-                        <div class="ctog active" id="togBar" onclick="switchChart('bar')">
-                            <i class="fas fa-chart-bar mr-1"></i> Grafik Batang
-                        </div>
-                        <div class="ctog" id="togRadar" onclick="switchChart('radar')">
-                            <i class="fas fa-chart-area mr-1"></i> Grafik Jaring
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <div id="barChart-wrap" style="display:block;">
-                            <canvas id="barKpi" height="160"></canvas>
-                        </div>
-                        <div id="radarChart-wrap" style="display:none; height:280px;">
-                            <canvas id="radarKpi"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-            </div>{{-- end modal-body --}}
+        </div>{{-- end modal-body --}}
 
             <div class="modal-footer py-2" style="border-top:1px solid #f0ede8;">
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-dismiss="modal">Tutup</button>
@@ -368,7 +309,6 @@
 @endsection
 
 @push('js')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
 <script>
 window.PARTNER_PERFORMANCE_CONFIG = {
     serverData: @json($partners ?? []),

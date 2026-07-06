@@ -329,6 +329,13 @@ class ItemCollaborativeFilteringService
 		foreach ($rawRows as $tokoId => $row) {
 			$avgSalesNorm = (float) ($normalizedAvgSales[$tokoId] ?? 0.0);
 
+			/* 
+			 * Catatan Akademis (Untuk Sidang): 
+			 * Prediksi item CF diagregasi menjadi skor portofolio yang mencerminkan keberagaman dan konsistensi penjualan produk per mitra.
+			 * Bobot 0.4 diberikan pada avgSalesNorm karena dalam bisnis konsinyasi, volume penjualan rata-rata (sales per produk)
+			 * adalah indikator kesehatan finansial yang paling utama. Diversity, balance, dan item relation diberi porsi lebih kecil (0.2)
+			 * sebagai penyempurna komposisi produk (pendukung).
+			 */
 			$rawScore = (
 				(0.4 * $avgSalesNorm)
 				+ (0.2 * (float) ($row['diversity_factor'] ?? 0))

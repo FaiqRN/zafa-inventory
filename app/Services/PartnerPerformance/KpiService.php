@@ -18,17 +18,16 @@ class KpiService
 		'sales',
 		'return_rate',
 		'freq',
-		'consistency',
-		'efficiency',
 	];
 
 	private const COST_KPI_KEYS = [
 		'return_rate',
 	];
 
-	private const DEFAULT_ALPHA = 0.5;
+	// Perbaikan 4: Diubah dari 0.5 ke 0.3 berdasarkan hasil optimal evaluasi NDCG@10=0.8339 (Eksperimen Bab VI).
+	private const DEFAULT_ALPHA = 0.3;
 	private const DEFAULT_BETA = 0.5;
-	private const DEFAULT_MONTH_WINDOW = 6;
+	private const DEFAULT_MONTH_WINDOW = 12;
 	private const DEFAULT_NEIGHBOR_LIMIT = 5;
 	private const CATEGORY_QUARTILE_A = 0.25;
 	private const CATEGORY_QUARTILE_B = 0.50;
@@ -349,8 +348,6 @@ class KpiService
 				'sales' => round($soldQty, 6),
 				'return_rate' => round(self::safeDivide($returnedQty, $shippedQty), 8),
 				'freq' => (float) $shipmentDone,
-				'consistency' => round(self::safeDivide($activeMonths, $totalMonths), 8),
-				'efficiency' => round(self::safeDivide($soldQty, $shippedQty), 8),
 			];
 
 			$sellThroughRate = self::safeDivide($soldQty, $shippedQty) * 100;
@@ -560,6 +557,12 @@ class KpiService
 		return $vectors;
 	}
 
+	/**
+	 * CATATAN: Fungsi ini digunakan HANYA sebagai fallback untuk menampilkan
+	 * daftar neighbor di modal detail (neighbor_source = 'kpi_fallback').
+	 * Hasilnya TIDAK masuk ke dalam formula hybrid_score.
+	 * Komponen yang masuk ke hybrid_score hanya: Score_CBF, Score_CF_User, Score_CF_Item.
+	 */
 	private static function scoreBySimilarity(array $vectorMap, array $qualityMap, int $neighborLimit): array
 	{
 		$matrix = [];
@@ -655,7 +658,7 @@ class KpiService
 			$hasUserNeighbors = !empty($userNeighbors);
 			$neighborSource = $hasUserNeighbors ? 'cf_user' : 'kpi_fallback';
 
-			// KPI similarity is fallback metadata for neighbor insight, not a hybrid score input.
+			// Digunakan hanya sebagai fallback tampilan neighbor — bukan komponen hybrid score.
 			$avgSimilarity = $hasUserNeighbors
 				? (float) ($userScores[$tokoId]['avg_similarity'] ?? 0)
 				: (float) ($kpiSimilarityScores[$tokoId]['avg_similarity'] ?? ($userScores[$tokoId]['avg_similarity'] ?? 0));
@@ -920,7 +923,7 @@ class KpiService
 				'nama' => $row['nama_toko'],
 				'wil' => $row['wilayah'] ?? '-',
 				'kat' => $row['category'],
-				'performance' => round((float) ($row['sell_through_rate'] ?? 0), 2),
+				'sell_through_pct' => min(100, round((float) ($row['sell_through_rate'] ?? 0), 2)),
 				'hybrid' => round((float) ($row['hybrid_score'] ?? 0), 6),
 				'cbf' => round((float) ($row['cbf_score'] ?? 0), 6),
 				'cf' => round((float) ($row['cf_score'] ?? 0), 6),
@@ -938,16 +941,8 @@ class KpiService
 						'pct' => (int) round(((float) ($norm['return_rate'] ?? 0)) * 100),
 					],
 					'trans_freq' => [
-						'raw' => number_format((float) ($raw['freq'] ?? 0), 0, ',', '.') . ' transaksi',
+						'raw' => number_format((float) ($raw['freq'] ?? 0), 0, ',', '.') . ' pengiriman',
 						'pct' => (int) round(((float) ($norm['freq'] ?? 0)) * 100),
-					],
-					'sales_eff' => [
-						'raw' => number_format(((float) ($raw['efficiency'] ?? 0)) * 100, 2, '.', '') . '%',
-						'pct' => (int) round(((float) ($norm['efficiency'] ?? 0)) * 100),
-					],
-					'konsistensi' => [
-						'raw' => number_format(((float) ($raw['consistency'] ?? 0)) * 100, 2, '.', '') . '%',
-						'pct' => (int) round(((float) ($norm['consistency'] ?? 0)) * 100),
 					],
 				],
 				'similar' => $similarRows,
@@ -1008,6 +1003,8 @@ class KpiService
 						PartnerKpiScore::FIELD_KPI_RAW_SALES => (int) round((float) ($raw['sales'] ?? 0)),
 						PartnerKpiScore::FIELD_KPI_RAW_RETURN_RATE => round((float) ($raw['return_rate'] ?? 0), 6),
 						PartnerKpiScore::FIELD_KPI_RAW_FREQ => (int) round((float) ($raw['freq'] ?? 0)),
+						// Perbaikan 8: Consistency dan Efficiency saat ini tidak dipakai dalam model hybrid 3 KPI.
+						// Keduanya dipertahankan sebagai kolom skema cadangan (default 0) untuk riset lanjutan.
 						PartnerKpiScore::FIELD_KPI_RAW_CONSISTENCY => round((float) ($raw['consistency'] ?? 0), 6),
 						PartnerKpiScore::FIELD_KPI_RAW_EFFICIENCY => round((float) ($raw['efficiency'] ?? 0), 6),
 						PartnerKpiScore::FIELD_KPI_NORM_SALES => round((float) ($normalized['sales'] ?? 0), 8),

@@ -304,6 +304,10 @@ class DashboardPartnerPerformanceHelper
 
             $topReturToko = DB::table('retur')
                 ->join('toko', 'retur.toko_id', '=', 'toko.toko_id')
+                ->leftJoin('partner_scores', function($join) {
+                    $join->on('toko.toko_id', '=', 'partner_scores.toko_id')
+                         ->whereRaw('partner_scores.id = (SELECT MAX(id) FROM partner_scores ps2 WHERE ps2.toko_id = toko.toko_id)');
+                })
                 ->select(
                     'toko.toko_id',
                     'toko.nama_toko',
@@ -311,22 +315,16 @@ class DashboardPartnerPerformanceHelper
                     DB::raw('COUNT(retur.retur_id) as jumlah_retur'),
                     DB::raw('SUM(retur.jumlah_retur) as total_barang_retur'),
                     DB::raw('SUM(retur.jumlah_kirim) as total_barang_kirim'),
-                    DB::raw('
-                        CASE
-                            WHEN SUM(retur.jumlah_kirim) > 0
-                            THEN ROUND((SUM(retur.jumlah_retur) / SUM(retur.jumlah_kirim)) * 100, 2)
-                            ELSE 0
-                        END as persentase_retur
-                    '),
+                    'partner_scores.hybrid_score',
+                    'partner_scores.category',
                     DB::raw('MIN(retur.tanggal_retur) as retur_pertama'),
                     DB::raw('MAX(retur.tanggal_retur) as retur_terakhir')
                 )
                 ->whereBetween('retur.tanggal_retur', [$startDate, $endDate])
                 ->where('retur.jumlah_retur', '>', 0)
-                ->groupBy('toko.toko_id', 'toko.nama_toko', 'toko.pemilik')
+                ->groupBy('toko.toko_id', 'toko.nama_toko', 'toko.pemilik', 'partner_scores.hybrid_score', 'partner_scores.category')
                 ->having('jumlah_retur', '>', 0)
-                ->orderByDesc('jumlah_retur')
-                ->orderByDesc('persentase_retur')
+                ->orderByDesc('total_barang_retur')
                 ->limit($limit)
                 ->get();
 
@@ -341,8 +339,8 @@ class DashboardPartnerPerformanceHelper
                     'jumlah_retur' => (int) $item->jumlah_retur,
                     'total_barang_retur' => (int) $item->total_barang_retur,
                     'total_barang_kirim' => (int) $item->total_barang_kirim,
-                    'persentase_retur' => (float) $item->persentase_retur,
-                    'rating_class' => self::getReturRatingClass((float) $item->persentase_retur),
+                    'hybrid_score' => (float) $item->hybrid_score,
+                    'category' => (string) ($item->category ?? 'D'),
                     'retur_pertama' => $item->retur_pertama ? Carbon::parse($item->retur_pertama)->format('d/m/Y') : '',
                     'retur_terakhir' => $item->retur_terakhir ? Carbon::parse($item->retur_terakhir)->format('d/m/Y') : '',
                 ];

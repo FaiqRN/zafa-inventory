@@ -76,7 +76,7 @@ class PartnerPerformanceController extends Controller
                     'kat' => $row['kat'] ?? $category,
                     'rank' => (int) ($row['rank'] ?? 0),
                     'hybrid' => (float) ($row['hybrid'] ?? 0),
-                    'performance' => (float) ($row['performance'] ?? 0),
+                    'performance' => (float) ($row['sell_through_pct'] ?? $row['performance'] ?? 0),
                     'kpi' => is_array($row['kpi'] ?? null) ? $row['kpi'] : [],
                     'score' => $score,
                     'reason' => $this->buildRecommendationReason($row, $category),
@@ -128,7 +128,7 @@ class PartnerPerformanceController extends Controller
 
             $kpiResult = $this->getReadOnlyKpiResult();
             $partners = collect($kpiResult['frontend_rows'] ?? []);
-            $periodStart = Carbon::parse($kpiResult['meta']['period_start'] ?? Carbon::now()->subMonths(6)->toDateString());
+            $periodStart = Carbon::parse($kpiResult['meta']['period_start'] ?? Carbon::now()->subMonths(12)->toDateString());
             $periodEnd = Carbon::parse($kpiResult['meta']['period_end'] ?? Carbon::now()->toDateString());
             $dataStatus = $this->buildDataStatusSummary($periodStart, $periodEnd);
             $performanceChart = $this->getPartnerPerformanceChart();
@@ -649,7 +649,7 @@ class PartnerPerformanceController extends Controller
             
             $report = [
                 'generated_at' => now()->format('Y-m-d H:i:s'),
-                'period' => 'Last 6 months',
+                'period' => 'Last 12 months',
                 'total_partners' => $partners->count(),
                 'report_type' => $format
             ];
@@ -686,7 +686,7 @@ class PartnerPerformanceController extends Controller
     {
         try {
             $kpiResult = $this->getReadOnlyKpiResult();
-            $periodStart = Carbon::parse($kpiResult['meta']['period_start'] ?? Carbon::now()->subMonths(6)->toDateString());
+            $periodStart = Carbon::parse($kpiResult['meta']['period_start'] ?? Carbon::now()->subMonths(12)->toDateString());
 
             return $this->mapKpiPartnersToLegacy(collect($kpiResult['partners'] ?? []), $periodStart);
         } catch (Exception $e) {
@@ -703,11 +703,11 @@ class PartnerPerformanceController extends Controller
         }
 
         return [
-            'alpha' => $request->get('alpha', 0.5),
+            'alpha' => $request->get('alpha', 0.3),
             'beta' => $request->get('beta', 0.5),
             'start_date' => $request->get('start_date'),
             'end_date' => $request->get('end_date'),
-            'months' => $request->get('months', 6),
+            'months' => $request->get('months', 12),
             'cbf_weights' => $cbfWeights,
             'store' => true,
             'store_similarity' => true,
@@ -769,7 +769,7 @@ class PartnerPerformanceController extends Controller
         $signature = [
             'start_date' => $options['start_date'] ?? null,
             'end_date' => $options['end_date'] ?? null,
-            'months' => (int) ($options['months'] ?? 6),
+            'months' => (int) ($options['months'] ?? 12),
             'alpha' => (float) ($options['alpha'] ?? 0.5),
             'beta' => (float) ($options['beta'] ?? 0.5),
             'cbf_weights' => $cbfWeights,
